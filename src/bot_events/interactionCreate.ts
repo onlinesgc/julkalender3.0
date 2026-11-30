@@ -27,7 +27,7 @@ export class InteractionCreate implements Event {
         const client = interaction.client as BotClient;
         const command = client.commands.get(interaction.commandName);
         if(!command) return;
-        
+
         try{
             if(command.defer){
                 await interaction.deferReply({ ephemeral: command.ephemeral });
@@ -42,7 +42,7 @@ export class InteractionCreate implements Event {
             }
         }
     }
-    
+
     async dayButton(interaction: ButtonInteraction){
         const [prefix, dayStr] = interaction.customId.split(";");
 
@@ -54,7 +54,7 @@ export class InteractionCreate implements Event {
             await interaction.reply({ content: `Day ${dayNum} does not exist.`, ephemeral: true });
             return;
         }
-        
+
         let userData = await getUserByDiscordId(interaction.user.id);
         if(userData){
             await userData.save();
@@ -75,7 +75,7 @@ export class InteractionCreate implements Event {
             .setTitle(`Lucka ${dayData.day} av 24, SGC:s discord julkalender`)
             .setDescription(dayData.text)
             .setColor("Red")
-            .setFooter({ text: `Julkalender 2025`, iconURL: interaction.client.user?.avatarURL() || undefined })
+            .setFooter({ text: `Julkalender ${new Date().getFullYear()}`, iconURL: interaction.client.user?.avatarURL() || undefined })
             .setTimestamp();
 
         await interaction.user

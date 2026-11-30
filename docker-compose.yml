@@ -34,24 +34,30 @@ services:
         condition: service_started
 
   mongo:
-    image: mongo:8.0
+    # mongo:4.4 is the last MongoDB that does NOT require a CPU with AVX.
+    # mongo:5.0+ (incl. mongo:8.0) crashes on hosts without AVX:
+    #   "WARNING: MongoDB 5.0+ requires a CPU with AVX support..."
+    #   see https://jira.mongodb.org/browse/SERVER-54407
+    #   see https://github.com/docker-library/mongo/issues/485
+    # mongoose@9 (mongodb driver v7) connects to MongoDB 4.4 fine.
+    image: mongo:4.4
     container_name: julkalender-mongo
     restart: unless-stopped
     ports:
       # ---------------------------------------------------------------------
       # Access MongoDB from your own computer with this link:
       #     mongodb://localhost:27017/julkalender
-      # e.g. MongoDB Compass / mongosh:
-      #     mongosh mongodb://localhost:27017/julkalender
+      # e.g. paste it into MongoDB Compass ("New Connection").
+      # (`mongosh` / `mongo` here run on YOUR machine, not inside this container.)
       # ---------------------------------------------------------------------
       - "27017:27017"
     volumes:
       # Persist database data across restarts in a named Docker volume.
       - mongodb-data:/data/db
     # Informational health flag only (not used to gate `app` startup).
-    # `mongosh` ships in the official mongo image; ping mongod inside the container.
+    # `mongo:4.4` ships the legacy `mongo` shell (NOT `mongosh`); ping mongod inside.
     healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --norc --eval \"db.adminCommand('ping').ok\" 2>/dev/null | grep -q 1"]
+      test: ["CMD-SHELL", "mongo --quiet --norc --eval \"db.adminCommand('ping').ok\" 2>/dev/null | grep -q 1"]
       interval: 10s
       timeout: 10s
       retries: 12

@@ -45,12 +45,17 @@ services:
     restart: unless-stopped
     ports:
       # ---------------------------------------------------------------------
-      # Access MongoDB from your own computer with this link:
+      # `127.0.0.1:` = bound to LOCALHOST ONLY: NOT reachable from the internet/LAN.
+      # Access MongoDB from the SAME computer with this link:
       #     mongodb://localhost:27017/julkalender
       # e.g. paste it into MongoDB Compass ("New Connection").
       # (`mongosh` / `mongo` here run on YOUR machine, not inside this container.)
+      # The app reaches MongoDB inside Docker via mongodb://mongo:27017 regardless.
+      #
+      # To turn the port OFF completely (no host access at all, app still works),
+      # delete the `ports:` block. For remote access use Tailscale/SSH, NOT 0.0.0.0.
       # ---------------------------------------------------------------------
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       # Persist database data across restarts in a named Docker volume.
       - mongodb-data:/data/db

@@ -1,0 +1,54 @@
+name: julkalender3.0
+
+# ---------------------------------------------------------------------------
+# Run the whole stack (Discord bot + local MongoDB) with:
+#     docker compose up --build
+#
+# Create a `.env` file next to this file (copy .env.example) containing at
+# least:
+#     DISCORD_BOT_TOKEN=your-discord-bot-token
+# ---------------------------------------------------------------------------
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: julkalender3.0
+    container_name: julkalender-app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?set DISCORD_BOT_TOKEN in your .env file}
+      # Inside the compose network MongoDB is reached at host "mongo".
+      # Defaults to the local MongoDB service below; set MONGODB_URI in .env
+      # (e.g. a MongoDB Atlas mongodb+srv://... string) to override.
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/julkalender}
+      DEBUG: ${DEBUG:-false}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:8.0
+    container_name: julkalender-mongo
+    restart: unless-stopped
+    ports:
+      # ---------------------------------------------------------------------
+      # Access MongoDB from your own computer with this link:
+      #     mongodb://localhost:27017/julkalender
+      # e.g. MongoDB Compass / mongosh:
+      #     mongosh mongodb://localhost:27017/julkalender
+      # ---------------------------------------------------------------------
+      - "27017:27017"
+    volumes:
+      # Persist database data across restarts in a named Docker volume.
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  mongodb-data:

@@ -14,6 +14,7 @@ import { EndLotteryCommand } from "./commands/avslutalotteri";
 import { AddPasswordCommand } from "./commands/addpassword";
 import { OpenedDay } from "./commands/openedday";
 import { GivePepparkakaCommand } from "./commands/givepepparkaka";
+import { ResetDayCommand } from "./commands/resetday";
 
 dotenv.config();
 
@@ -59,6 +60,7 @@ const commands = [
     { name: "addpassword", instance: new AddPasswordCommand() },
     { name: "openedday", instance: new OpenedDay() },
     { name: "givepepparkaka", instance: new GivePepparkakaCommand() },
+    { name: "resetday", instance: new ResetDayCommand}
 ];
 
 for (const command of commands) {

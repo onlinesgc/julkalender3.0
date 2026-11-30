@@ -2,7 +2,7 @@ import { ChatInputCommandInteraction, EmbedBuilder, SlashCommandBuilder } from "
 import { Command } from "../interfaces/Command";
 import { getUserByDiscordId } from "../models/UserModel";
 
-export class PingCommand implements Command {
+export class ResetDayCommand implements Command {
     name = "resetday";
     description = "Reset day for u";
     ephemeral = false;

@@ -24,9 +24,14 @@ services:
       # (e.g. a MongoDB Atlas mongodb+srv://... string) to override.
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/julkalender}
       DEBUG: ${DEBUG:-false}
+    # Do NOT require `condition: service_healthy`: some orchestrators (e.g. Coolify)
+    # re-check health without honoring `start_period` and abort `up` on an
+    # `unhealthy` flag. The app connects to MongoDB itself and retries
+    # (see MONGODB_CONNECT_RETRIES in src/bot_events/ready.ts), so `service_started`
+    # is sufficient. `restart: unless-stopped` keeps it resilient.
     depends_on:
       mongo:
-        condition: service_healthy
+        condition: service_started
 
   mongo:
     image: mongo:8.0
@@ -43,12 +48,14 @@ services:
     volumes:
       # Persist database data across restarts in a named Docker volume.
       - mongodb-data:/data/db
+    # Informational health flag only (not used to gate `app` startup).
+    # `mongosh` ships in the official mongo image; ping mongod inside the container.
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 5s
+      test: ["CMD-SHELL", "mongosh --quiet --norc --eval \"db.adminCommand('ping').ok\" 2>/dev/null | grep -q 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
 
 volumes:
   mongodb-data:

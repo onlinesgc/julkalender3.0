@@ -63,7 +63,7 @@ export class Day implements Command {
     async handleAttchment(attachemnt: Attachment | null | undefined){
         if(!attachemnt) return "";
         if(!existsSync("./attachments/")){
-            mkdirSync("./attachments/");
+            mkdirSync("./attachments/", { recursive: true });
         }
         const response = await fetch(attachemnt.url);
         const buffer = await response.arrayBuffer();

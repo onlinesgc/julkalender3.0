@@ -29,6 +29,10 @@ services:
     # `unhealthy` flag. The app connects to MongoDB itself and retries
     # (see MONGODB_CONNECT_RETRIES in src/bot_events/ready.ts), so `service_started`
     # is sufficient. `restart: unless-stopped` keeps it resilient.
+    # Persist attachments saved by the `day` command (./attachments in the app)
+    # so they are NOT lost when the app container is recreated on redeploy.
+    volumes:
+      - attachments-data:/app/attachments
     depends_on:
       mongo:
         condition: service_started
@@ -70,3 +74,4 @@ services:
 
 volumes:
   mongodb-data:
+  attachments-data:
